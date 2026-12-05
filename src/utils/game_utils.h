@@ -74,6 +74,21 @@
 void* s4c_gui_malloc(size_t size);
 void* s4c_gui_calloc(size_t count, size_t size);
 void hlpd_sigint_handler(int signum);
+#ifndef KOLISEO_HAS_LOCATE
+void hlpd_kls_OOM_handler(struct Koliseo* kls, ptrdiff_t available, ptrdiff_t padding, ptrdiff_t size, ptrdiff_t count);
+#else
+void hlpd_kls_OOM_handler(struct Koliseo* kls, ptrdiff_t available, ptrdiff_t padding, ptrdiff_t size, ptrdiff_t count, Koliseo_Loc loc);
+#endif
+#ifndef KOLISEO_HAS_LOCATE
+void hlpd_kls_PTRDIFF_MAX_handler(struct Koliseo* kls, ptrdiff_t size, ptrdiff_t count);
+#else
+void hlpd_kls_PTRDIFF_MAX_handler(struct Koliseo* kls, ptrdiff_t size, ptrdiff_t count, Koliseo_Loc loc);
+#endif
+#ifndef KOLISEO_HAS_LOCATE
+void hlpd_kls_ZEROCOUNT_handler(struct Koliseo* kls, ptrdiff_t available, ptrdiff_t padding, ptrdiff_t size);
+#else
+void hlpd_kls_ZEROCOUNT_handler(struct Koliseo* kls, ptrdiff_t available, ptrdiff_t padding, ptrdiff_t size, Koliseo_Loc loc);
+#endif
 void initWincon(Wincon * w, Path * p, winconClass class);
 void printGlobVars(void);
 

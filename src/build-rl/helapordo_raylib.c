@@ -108,19 +108,30 @@ void gameloop_rl(int argc, char** argv)
                                     1, //kls_block_usage_with_temp
                                     0, // allow_zerocount_push
                                     0, // kls_growable
+                                    0, // ignore_hook_failures
                                     NULL, //kls_log_fp
                                     path_to_kls_debug_file //.kls_log_filepath
                                 );
+    default_kls_conf.err_handlers = (KLS_Err_Handlers) {
+        .OOM_handler = hlpd_kls_OOM_handler,
+        .PTRDIFF_MAX_handler = hlpd_kls_PTRDIFF_MAX_handler,
+        .ZEROCOUNT_handler = hlpd_kls_ZEROCOUNT_handler,
+    };
     KLS_Conf temporary_kls_conf = kls_conf_init(
                                       1, //collect_stats
                                       0, //kls_verbose_lvl
                                       1, //kls_block_usage_with_temp
                                       0, // allow_zerocount_push
                                       0, // kls_growable
+                                      0, // ignore_hook_failures
                                       stderr, //kls_log_fp
                                       NULL
                                   );
-
+    temporary_kls_conf.err_handlers = (KLS_Err_Handlers) {
+        .OOM_handler = hlpd_kls_OOM_handler,
+        .PTRDIFF_MAX_handler = hlpd_kls_PTRDIFF_MAX_handler,
+        .ZEROCOUNT_handler = hlpd_kls_ZEROCOUNT_handler,
+    };
     //Init default_kls
     default_kls = kls_new_conf(KLS_DEFAULT_SIZE * 16, default_kls_conf);
     temporary_kls = kls_new_conf(KLS_DEFAULT_SIZE * 32, temporary_kls_conf);
@@ -360,11 +371,18 @@ void gameloop_rl(int argc, char** argv)
     Gamestate* gameState = NULL;
 
     Notification* notification_buffer = KLS_PUSH_ARR_TYPED(default_kls, Notification, NOTIFICATIONS_RINGBUFFER_SIZE+1, HR_Notification, "Notification buffer", "Notification");
+    KLS_Push_Error kls_push_error = 0;
 #ifndef KOLISEO_HAS_REGION
-    RingaBuf* rb_notifications = kls_push_zero_ext(default_kls, sizeof(RingaBuf), KLS_ALIGNOF(RingaBuf), 1);
+    RingaBuf* rb_notifications = kls_push_zero_ext(default_kls, sizeof(RingaBuf), KLS_ALIGNOF(RingaBuf), 1, &kls_push_error);
 #else
-    RingaBuf* rb_notifications = kls_push_zero_typed(default_kls, sizeof(RingaBuf), KLS_ALIGNOF(RingaBuf), 1, HR_RingaBuf, "Ringabuf for notifications", "RingaBuf");
+    RingaBuf* rb_notifications = kls_push_zero_typed(default_kls, sizeof(RingaBuf), KLS_ALIGNOF(RingaBuf), 1, HR_RingaBuf, "Ringabuf for notifications", "RingaBuf", &kls_push_error);
 #endif // KOLISEO_HAS_REGION
+    if (!rb_notifications) {
+        log_tag("debug_log.txt", "failed push for rb_notifications: %s", kls_push_error_to_string(kls_push_error));
+        kls_free(default_kls);
+        kls_free(temporary_kls);
+        exit(EXIT_FAILURE);
+    }
     rb_notifications->head = 0;
     rb_notifications->tail = 0;
     rb_notifications->capacity = NOTIFICATIONS_RINGBUFFER_SIZE;
