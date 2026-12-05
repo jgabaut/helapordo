@@ -25,7 +25,7 @@ void* s4c_gui_malloc(size_t size)
 #else
     log_tag("debug_log.txt", "[S4C-GUI]", "%s():    Allocating {%lli} bytes.", __func__, size);
 #endif // _WIN32
-    return kls_push_zero_ext(support_kls, size, _Alignof(char), 1);
+    return kls_push_zero_ext(support_kls, size, _Alignof(char), 1, NULL);
 }
 void* s4c_gui_calloc(size_t count, size_t size)
 {
@@ -34,8 +34,39 @@ void* s4c_gui_calloc(size_t count, size_t size)
 #else
     log_tag("debug_log.txt", "[S4C-GUI]", "%s():    Allocating [%lli]x{%lli} bytes.", __func__, count, size);
 #endif // _WIN32
-    return kls_push_zero_ext(support_kls, size, _Alignof(char), count);
+    return kls_push_zero_ext(support_kls, size, _Alignof(char), count, NULL);
 }
+
+#ifndef KOLISEO_HAS_LOCATE
+void hlpd_kls_OOM_handler(struct Koliseo* kls, ptrdiff_t available, ptrdiff_t padding, ptrdiff_t size, ptrdiff_t count)
+#else
+void hlpd_kls_OOM_handler(struct Koliseo* kls, ptrdiff_t available, ptrdiff_t padding, ptrdiff_t size, ptrdiff_t count, Koliseo_Loc loc)
+#endif
+{
+    log_tag("debug_log.txt", "[KLS-ERROR]", "%s():    OOM", __func__);
+    exit(EXIT_FAILURE);
+}
+
+#ifndef KOLISEO_HAS_LOCATE
+void hlpd_kls_PTRDIFF_MAX_handler(struct Koliseo* kls, ptrdiff_t size, ptrdiff_t count)
+#else
+void hlpd_kls_PTRDIFF_MAX_handler(struct Koliseo* kls, ptrdiff_t size, ptrdiff_t count, Koliseo_Loc loc)
+#endif
+{
+    log_tag("debug_log.txt", "[KLS-ERROR]", "%s():    PTRDIFF_MAX", __func__);
+    exit(EXIT_FAILURE);
+}
+
+#ifndef KOLISEO_HAS_LOCATE
+void hlpd_kls_ZEROCOUNT_handler(struct Koliseo* kls, ptrdiff_t available, ptrdiff_t padding, ptrdiff_t size)
+#else
+void hlpd_kls_ZEROCOUNT_handler(struct Koliseo* kls, ptrdiff_t available, ptrdiff_t padding, ptrdiff_t size, Koliseo_Loc loc)
+#endif
+{
+    log_tag("debug_log.txt", "[KLS-ERROR]", "%s():    ZEROCOUNT", __func__);
+    exit(EXIT_FAILURE);
+}
+
 
 /**
  * Function to handle Ctrl+C signal
