@@ -80,6 +80,7 @@ void gameloop(int argc, char **argv)
         .OOM_handler = hlpd_kls_OOM_handler,
         .PTRDIFF_MAX_handler = hlpd_kls_PTRDIFF_MAX_handler,
         .ZEROCOUNT_handler = hlpd_kls_ZEROCOUNT_handler,
+        .bridge_handler = hlpd_kls_push_err_handler,
     };
     KLS_Conf temporary_kls_conf = kls_conf_init(
                                       1, //collect_stats
@@ -95,6 +96,7 @@ void gameloop(int argc, char **argv)
         .OOM_handler = hlpd_kls_OOM_handler,
         .PTRDIFF_MAX_handler = hlpd_kls_PTRDIFF_MAX_handler,
         .ZEROCOUNT_handler = hlpd_kls_ZEROCOUNT_handler,
+        .bridge_handler = hlpd_kls_push_err_handler,
     };
 
     char seed[PATH_SEED_BUFSIZE+1] = {0};

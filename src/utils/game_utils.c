@@ -67,6 +67,15 @@ void hlpd_kls_ZEROCOUNT_handler(struct Koliseo* kls, ptrdiff_t available, ptrdif
     exit(EXIT_FAILURE);
 }
 
+#ifndef KOLISEO_HAS_LOCATE
+void hlpd_kls_push_err_handler(struct Koliseo* kls, ptrdiff_t available, ptrdiff_t padding, ptrdiff_t size, ptrdiff_t align, ptrdiff_t count, KLS_Push_Error error, const char* caller_name)
+#else
+void hlpd_kls_push_err_handler(struct Koliseo* kls, ptrdiff_t available, ptrdiff_t padding, ptrdiff_t size, ptrdiff_t align, ptrdiff_t count, KLS_Push_Error error, const char* caller_name, Koliseo_Loc loc)
+#endif
+{
+    fprintf(stderr, "%s(): %s\n", caller_name, kls_push_error_to_string(error));
+    exit(EXIT_FAILURE);
+}
 
 /**
  * Function to handle Ctrl+C signal
