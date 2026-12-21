@@ -66,38 +66,30 @@ void gameloop(int argc, char **argv)
     //Truncate "debug_log.txt"
     sprintf(path_to_kls_debug_file, "%s/%s", static_path, "kls_debug_log.txt");
 
-    KLS_Conf default_kls_conf = kls_conf_init(
+    KLS_Conf default_kls_conf = kls_conf_init_handled(
                                     1, //collect_stats
                                     1, //kls_verbose_lvl
                                     1, // block_on_has_temp
                                     0, // allow_zerocount_push
                                     0, // kls_growable
                                     0, // ignore_hook_failures
+                                    0, // ignore_base_align
                                     NULL, //kls_log_fp
-                                    path_to_kls_debug_file //kls_log_filepath
+                                    path_to_kls_debug_file, //kls_log_filepath
+                                    hlpd_kls_push_err_handler
                                 );
-    default_kls_conf.err_handlers = (KLS_Err_Handlers) {
-        .OOM_handler = hlpd_kls_OOM_handler,
-        .PTRDIFF_MAX_handler = hlpd_kls_PTRDIFF_MAX_handler,
-        .ZEROCOUNT_handler = hlpd_kls_ZEROCOUNT_handler,
-        .bridge_handler = hlpd_kls_push_err_handler,
-    };
-    KLS_Conf temporary_kls_conf = kls_conf_init(
+    KLS_Conf temporary_kls_conf = kls_conf_init_handled(
                                       1, //collect_stats
                                       0, //kls_verbose_lvl
                                       1, // block_on_has_temp
                                       0, // allow_zerocount_push
                                       0, // kls_growable
                                       0, // ignore_hook_failures
+                                      0, // ignore_base_align
                                       stderr, //kls_log_fp
-                                      NULL //kls_log_filepath
+                                      NULL, //kls_log_filepath
+                                      hlpd_kls_push_err_handler
                                   );
-    temporary_kls_conf.err_handlers = (KLS_Err_Handlers) {
-        .OOM_handler = hlpd_kls_OOM_handler,
-        .PTRDIFF_MAX_handler = hlpd_kls_PTRDIFF_MAX_handler,
-        .ZEROCOUNT_handler = hlpd_kls_ZEROCOUNT_handler,
-        .bridge_handler = hlpd_kls_push_err_handler,
-    };
 
     char seed[PATH_SEED_BUFSIZE+1] = {0};
 

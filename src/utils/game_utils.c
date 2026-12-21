@@ -38,36 +38,6 @@ void* s4c_gui_calloc(size_t count, size_t size)
 }
 
 #ifndef KOLISEO_HAS_LOCATE
-void hlpd_kls_OOM_handler(struct Koliseo* kls, ptrdiff_t available, ptrdiff_t padding, ptrdiff_t size, ptrdiff_t count)
-#else
-void hlpd_kls_OOM_handler(struct Koliseo* kls, ptrdiff_t available, ptrdiff_t padding, ptrdiff_t size, ptrdiff_t count, Koliseo_Loc loc)
-#endif
-{
-    log_tag("debug_log.txt", "[KLS-ERROR]", "%s():    OOM", __func__);
-    exit(EXIT_FAILURE);
-}
-
-#ifndef KOLISEO_HAS_LOCATE
-void hlpd_kls_PTRDIFF_MAX_handler(struct Koliseo* kls, ptrdiff_t size, ptrdiff_t count)
-#else
-void hlpd_kls_PTRDIFF_MAX_handler(struct Koliseo* kls, ptrdiff_t size, ptrdiff_t count, Koliseo_Loc loc)
-#endif
-{
-    log_tag("debug_log.txt", "[KLS-ERROR]", "%s():    PTRDIFF_MAX", __func__);
-    exit(EXIT_FAILURE);
-}
-
-#ifndef KOLISEO_HAS_LOCATE
-void hlpd_kls_ZEROCOUNT_handler(struct Koliseo* kls, ptrdiff_t available, ptrdiff_t padding, ptrdiff_t size)
-#else
-void hlpd_kls_ZEROCOUNT_handler(struct Koliseo* kls, ptrdiff_t available, ptrdiff_t padding, ptrdiff_t size, Koliseo_Loc loc)
-#endif
-{
-    log_tag("debug_log.txt", "[KLS-ERROR]", "%s():    ZEROCOUNT", __func__);
-    exit(EXIT_FAILURE);
-}
-
-#ifndef KOLISEO_HAS_LOCATE
 void hlpd_kls_push_err_handler(struct Koliseo* kls, ptrdiff_t available, ptrdiff_t padding, ptrdiff_t size, ptrdiff_t align, ptrdiff_t count, KLS_Push_Error error, const char* caller_name)
 #else
 void hlpd_kls_push_err_handler(struct Koliseo* kls, ptrdiff_t available, ptrdiff_t padding, ptrdiff_t size, ptrdiff_t align, ptrdiff_t count, KLS_Push_Error error, const char* caller_name, Koliseo_Loc loc)
