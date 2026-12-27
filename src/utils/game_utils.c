@@ -25,7 +25,7 @@ void* s4c_gui_malloc(size_t size)
 #else
     log_tag("debug_log.txt", "[S4C-GUI]", "%s():    Allocating {%lli} bytes.", __func__, size);
 #endif // _WIN32
-    return kls_push_zero_ext(support_kls, size, _Alignof(char), 1);
+    return kls_push_zero_ext(support_kls, size, _Alignof(char), 1, NULL);
 }
 void* s4c_gui_calloc(size_t count, size_t size)
 {
@@ -34,7 +34,17 @@ void* s4c_gui_calloc(size_t count, size_t size)
 #else
     log_tag("debug_log.txt", "[S4C-GUI]", "%s():    Allocating [%lli]x{%lli} bytes.", __func__, count, size);
 #endif // _WIN32
-    return kls_push_zero_ext(support_kls, size, _Alignof(char), count);
+    return kls_push_zero_ext(support_kls, size, _Alignof(char), count, NULL);
+}
+
+#ifndef KOLISEO_HAS_LOCATE
+void hlpd_kls_push_err_handler(struct Koliseo* kls, ptrdiff_t available, ptrdiff_t padding, ptrdiff_t size, ptrdiff_t align, ptrdiff_t count, KLS_Push_Error error, const char* caller_name)
+#else
+void hlpd_kls_push_err_handler(struct Koliseo* kls, ptrdiff_t available, ptrdiff_t padding, ptrdiff_t size, ptrdiff_t align, ptrdiff_t count, KLS_Push_Error error, const char* caller_name, Koliseo_Loc loc)
+#endif
+{
+    fprintf(stderr, "%s(): %s\n", caller_name, kls_push_error_to_string(error));
+    exit(EXIT_FAILURE);
 }
 
 /**

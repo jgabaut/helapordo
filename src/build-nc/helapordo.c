@@ -66,23 +66,29 @@ void gameloop(int argc, char **argv)
     //Truncate "debug_log.txt"
     sprintf(path_to_kls_debug_file, "%s/%s", static_path, "kls_debug_log.txt");
 
-    KLS_Conf default_kls_conf = kls_conf_init(
+    KLS_Conf default_kls_conf = kls_conf_init_handled(
                                     1, //collect_stats
                                     1, //kls_verbose_lvl
                                     1, // block_on_has_temp
                                     0, // allow_zerocount_push
                                     0, // kls_growable
+                                    0, // ignore_hook_failures
+                                    0, // ignore_base_align
                                     NULL, //kls_log_fp
-                                    path_to_kls_debug_file //kls_log_filepath
+                                    path_to_kls_debug_file, //kls_log_filepath
+                                    hlpd_kls_push_err_handler
                                 );
-    KLS_Conf temporary_kls_conf = kls_conf_init(
+    KLS_Conf temporary_kls_conf = kls_conf_init_handled(
                                       1, //collect_stats
                                       0, //kls_verbose_lvl
                                       1, // block_on_has_temp
                                       0, // allow_zerocount_push
                                       0, // kls_growable
+                                      0, // ignore_hook_failures
+                                      0, // ignore_base_align
                                       stderr, //kls_log_fp
-                                      NULL //kls_log_filepath
+                                      NULL, //kls_log_filepath
+                                      hlpd_kls_push_err_handler
                                   );
 
     char seed[PATH_SEED_BUFSIZE+1] = {0};
@@ -557,11 +563,18 @@ void gameloop(int argc, char **argv)
         }
 
         Notification* notification_buffer = KLS_PUSH_ARR_TYPED(default_kls, Notification, NOTIFICATIONS_RINGBUFFER_SIZE+1, HR_Notification, "Notification buffer", "Notification");
+        KLS_Push_Error kls_push_error = 0;
 #ifndef KOLISEO_HAS_REGION
-        RingaBuf* rb_notifications = kls_push_zero_ext(default_kls, sizeof(RingaBuf), KLS_ALIGNOF(RingaBuf), 1);
+        RingaBuf* rb_notifications = kls_push_zero_ext(default_kls, sizeof(RingaBuf), KLS_ALIGNOF(RingaBuf), 1, &kls_push_error);
 #else
-        RingaBuf* rb_notifications = kls_push_zero_typed(default_kls, sizeof(RingaBuf), KLS_ALIGNOF(RingaBuf), 1, HR_RingaBuf, "Ringabuf for notifications", "RingaBuf");
+        RingaBuf* rb_notifications = kls_push_zero_typed(default_kls, sizeof(RingaBuf), KLS_ALIGNOF(RingaBuf), 1, HR_RingaBuf, "Ringabuf for notifications", "RingaBuf", &kls_push_error);
 #endif // KOLISEO_HAS_REGION
+        if (!rb_notifications) {
+            log_tag("debug_log.txt", "failed push for rb_notifications: %s", kls_push_error_to_string(kls_push_error));
+            kls_free(default_kls);
+            kls_free(temporary_kls);
+            exit(EXIT_FAILURE);
+        }
         rb_notifications->head = 0;
         rb_notifications->tail = 0;
         rb_notifications->capacity = NOTIFICATIONS_RINGBUFFER_SIZE;
